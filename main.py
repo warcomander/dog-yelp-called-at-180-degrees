@@ -19,11 +19,18 @@ COMPLAINT = (
 VERDICT = "I come when called, especially at 180 degrees."
 LINE = f"{RATING} {COMPLAINT} {VERDICT}"
 
+def check_shape(line: str) -> None:
+    words = line.split()
+    assert 20 <= len(words) <= 40, "review should read like one breath"
+    assert line.count(".") >= 3, "rating, complaint and verdict need stops"
+    assert not line.startswith((" ", "\t")), "no leading padding"
+
 def main() -> None:
     assert len(LINE) == 163, "entry line changed length"
     assert 1 <= len(LINE) <= 199, "entry length outside 1-199 gate"
     assert LINE.strip(), "entry must not be blank"
     assert "\n" not in LINE, "entry must be a single line"
+    check_shape(LINE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
