@@ -25,6 +25,28 @@ def check_shape(line: str) -> None:
     assert line.count(".") >= 3, "rating, complaint and verdict need stops"
     assert not line.startswith((" ", "\t")), "no leading padding"
 
+def audit_review(line: str) -> list:
+    notes = []
+    lowered = line.lower()
+    for token in ("stars", "timer", "degrees"):
+        if token in lowered:
+            notes.append(f"mentions {token}")
+    digits = [ch for ch in line if ch.isdigit()]
+    if digits:
+        notes.append(f"carries {len(digits)} digits of evidence")
+    commas = line.count(",")
+    notes.append(f"pauses {commas} times for effect")
+    longest = max(line.split(), key=len)
+    notes.append(f"longest word is {longest.strip('.,')}")
+    return notes
+
+def guard_output_path(path: str) -> None:
+    if not path.endswith("entry.txt"):
+        raise ValueError("the review belongs in entry.txt")
+    folder = os.path.dirname(path)
+    if folder and not os.path.isdir(folder):
+        raise ValueError("output folder must exist before writing")
+
 def main() -> None:
     assert len(LINE) == 163, "entry line changed length"
     assert 1 <= len(LINE) <= 199, "entry length outside 1-199 gate"
@@ -33,7 +55,10 @@ def main() -> None:
     check_shape(LINE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
+    findings = audit_review(LINE)
+    assert len(findings) >= 4, "review should leave an audit trail"
     path = os.path.join(out_dir, "entry.txt")
+    guard_output_path(path)
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(LINE)
 
